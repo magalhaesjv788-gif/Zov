@@ -4,10 +4,12 @@
 import hashlib
 import os
 import secrets
+import shlex
 import stat
 import string
 from dataclasses import dataclass
 from typing import Callable, Dict
+from urllib.parse import urlsplit, urlunsplit
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,12 @@ def create_tools() -> Dict[int, ZovTool]:
             "Verificador de permissões",
             "Segurança",
             "Verifica permissões de leitura e gravação de um arquivo local.",
+        ),
+        4: ZovTool(
+            4,
+            "Configurador de proxy",
+            "Rede",
+            "Valida um endereço de proxy e mostra comandos de ambiente para seu terminal.",
         ),
     }
 
@@ -158,6 +166,64 @@ def check_file_permissions() -> None:
         print("Nenhuma permissão de risco básico detectada.")
 
 
+def configure_proxy() -> None:
+    value = input("URL do proxy autorizado (ex.: http://127.0.0.1:8080): ").strip()
+    if not value:
+        print("URL não informada.")
+        return
+    if any(character.isspace() for character in value):
+        print("URL inválida: espaços não são permitidos.")
+        return
+
+    try:
+        parsed = urlsplit(value)
+        hostname = parsed.hostname
+        port = parsed.port
+    except ValueError:
+        print("URL inválida: verifique o endereço e a porta.")
+        return
+
+    if (
+        parsed.scheme.lower() not in {"http", "https"}
+        or not hostname
+        or port is None
+        or not 1 <= port <= 65535
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.path not in {"", "/"}
+        or parsed.query
+        or parsed.fragment
+    ):
+        print(
+            "URL inválida. Use http:// ou https://, host e porta; "
+            "credenciais não são aceitas."
+        )
+        return
+
+    proxy_url = urlunsplit(
+        (parsed.scheme.lower(), parsed.netloc, "", "", "")
+    )
+    print("Proxy validado localmente; nenhum servidor foi contatado.")
+    print("Execute estes comandos no seu terminal para configurar a sessão:")
+    for variable in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
+        print(f"export {variable}={shlex.quote(proxy_url)}")
+    print("Para remover depois: unset HTTP_PROXY HTTPS_PROXY ALL_PROXY")
+    print("Isso só funciona em aplicativos que respeitam essas variáveis.")
+
+
+def show_banner() -> None:
+    print(
+        r"""
+ _____  _____  __   __
+|__  / / _ \ \ \ / /
+ / / | | | | \ V /
+/ /_ | |_| |  | |
+/____(_)___/   |_|
+ZOV // LOCAL SECURITY TOOLKIT
+"""
+    )
+
+
 def show_tool(number: int) -> None:
     tool = TOOLS[number]
     print(f"\n[{tool.number}] {tool.name}")
@@ -174,7 +240,8 @@ def list_tools() -> None:
 
 
 def main() -> None:
-    print("Zov - 300 ferramentas")
+    show_banner()
+    print("Ferramentas locais defensivas | 1-4 implementadas")
 
     while True:
         try:
@@ -208,6 +275,7 @@ HANDLERS.update(
         1: generate_password,
         2: hash_file,
         3: check_file_permissions,
+        4: configure_proxy,
     }
 )
 

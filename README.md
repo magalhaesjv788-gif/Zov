@@ -1,6 +1,6 @@
 # Zov
 
-Launcher Python com 300 opções e utilitários básicos de segurança defensiva executados no próprio dispositivo.
+Launcher Python com banner de terminal e utilitários básicos de segurança defensiva executados no próprio dispositivo.
 
 ## Compatibilidade
 
@@ -39,9 +39,10 @@ No menu, selecione:
 1. **Gerador de senha segura** — gera senha aleatória com o módulo criptográfico padrão do Python e não a salva.
 2. **Hash SHA-256 de arquivo** — calcula o hash de um arquivo local, útil para comparar sua integridade com uma referência confiável.
 3. **Verificador de permissões** — sinaliza permissões POSIX de gravação por grupo/outros e leitura ampla de alguns nomes de arquivos potencialmente sensíveis.
+4. **Configurador de proxy** — valida localmente uma URL HTTP/HTTPS e mostra comandos `export` para a sessão do terminal. Não testa nem contata o proxy, não guarda credenciais e só afeta aplicativos que respeitam essas variáveis.
 
-Digite `help` para listar as opções, ou `0` para sair. Apenas as opções 1–3 estão implementadas; 4–300 são marcadores e ainda não executam ferramentas.
+Digite `help` para listar as opções, ou `0` para sair. Apenas as opções 1–4 estão implementadas; 5–300 são marcadores e ainda não executam ferramentas.
 
 ## Escopo e segurança
 
-As ferramentas atuais operam localmente nos arquivos e no terminal do usuário. O projeto não faz varredura de redes, exploração de sistemas nem instalação automática de ferramentas de terceiros. O verificador de permissões é uma checagem simples e não substitui uma auditoria completa.
+As ferramentas atuais operam localmente nos arquivos e no terminal do usuário. O projeto não faz varredura de redes, exploração de sistemas, controle de máquinas de terceiros ou instalação automática de ferramentas de terceiros. Não implemente nem use botnets: elas controlam dispositivos sem autorização e podem causar danos. O verificador de permissões é uma checagem simples e não substitui uma auditoria completa.
